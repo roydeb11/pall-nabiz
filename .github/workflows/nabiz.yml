@@ -1,0 +1,15 @@
+# 11 Ara 2026: Istanbul PC 13 saat kapali kaldi, kimse fark etmedi. Her 30 dk sunucuyu internetten dener;
+# 3 denemede de cevap yoksa is BASARISIZ olur -> GitHub, Roy'a e-posta/bildirim gonderir. Adres gizli (secret).
+name: nabiz
+on:
+  schedule: [{cron: '*/30 * * * *'}]
+  workflow_dispatch: {}
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: {U: '${{ secrets.SAGLIK_URL }}'}
+        run: |
+          for i in 1 2 3; do curl -fsS -m 20 -o /dev/null "$U" && { echo "Pall sunucusu ayakta"; exit 0; }; sleep 40; done
+          echo "::error::Pall sunucusu 3 denemede de cevap vermedi - PC'ye bakilmali"; exit 1
